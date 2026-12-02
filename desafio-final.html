@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desafio Final</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #63a4f5; font-family: sans-serif;
+         display: flex; flex-direction: column; align-items: center; padding: 2rem 1rem; }
+  h1 { font-size: 1.1rem; margin: 0 0 1rem; }
+
+  .card { position: relative; background: #fff; border-radius: 10px; padding: 2rem 1.5rem;
+          width: 100%; max-width: 300px; text-align: center; }
+  .linha { text-align: left; margin-bottom: .6rem; }
+  .linha label { display: block; font-size: .8rem; margin-bottom: .2rem; }
+
+  /* fonte monoespaçada: cada posição ocupa exatamente 1ch, então a letra nunca sai da input */
+  input[type="text"] { width: calc(20ch + 1rem); max-width: 100%; padding: .4rem .5rem;
+          font: 1rem monospace; border: 1px solid #3a9; border-radius: 4px; overflow: hidden; }
+  #campo1 { white-space: pre; }
+
+  .btn { display: inline-block; background: #3b82f6; color: #fff; border: 0; border-radius: 3px;
+         padding: .45rem .9rem; font-size: .8rem; font-weight: bold; cursor: pointer; margin-top: .6rem; }
+
+  /* Modal sem JavaScript: checkbox escondida + labels */
+  #modal-toggle { display: none; }
+  .overlay { display: none; position: absolute; inset: 0; background: #e3e4e1;
+             border-radius: 10px; padding: 1.8rem; text-align: left; }
+  #modal-toggle:checked ~ .overlay { display: block; }
+  .overlay .conteudo { background: #fff; border-radius: 8px; padding: .8rem; font-size: .8rem; }
+  .overlay .btn { margin-top: .8rem; }
+  .explicacao { margin-top: .8rem; }
+</style>
+</head>
+<body>
+
+<h1>Desafio Final</h1>
+
+<div class="card">
+  <div class="linha">
+    <label for="campo1">Campo1</label>
+    <input type="text" id="campo1" maxlength="1" placeholder="Digite apenas uma letra" autocomplete="off">
+  </div>
+  <div class="linha">
+    <label for="campo2">Campo2</label>
+    <input type="text" id="campo2" inputmode="numeric" maxlength="2" placeholder="Digite um número" autocomplete="off">
+  </div>
+
+  <button class="btn" id="truque" type="button">Truque de Magia</button><br>
+  <button class="btn" id="reset" type="button">Resetar</button>
+
+  <input type="checkbox" id="modal-toggle">
+  <div class="overlay">
+    <div class="conteudo">
+      Este desafio consiste em fazer uma página html que contenha duas inputs e um botão,
+      o usuário vai digitar uma letra do alfabeto e receber um valor inteiro, e esta letra
+      vai aparecer e desaparecer dependendo do valor digitado.<br>
+      Obs.: O valor digitado não pode sair fora da input.
+      <br><label for="modal-toggle" class="btn">Fechar</label>
+    </div>
+  </div>
+</div>
+
+<label for="modal-toggle" class="btn explicacao">Ver explicação</label>
+
+<script>
+  const MAX = 20; // nº de posições que cabem na input (20ch)
+  const c1 = document.getElementById('campo1');
+  const c2 = document.getElementById('campo2');
+  let letra = '';
+  let posAnterior = -1;
+
+  document.getElementById('truque').addEventListener('click', () => {
+    // na 1.ª vez lê a letra; depois usa a guardada (a input já tem espaços)
+    const digitada = c1.value.trim();
+    if (digitada) letra = digitada;
+
+    if (!/^\p{L}$/u.test(letra)) { c1.focus(); return; }
+
+    const n = parseInt(c2.value, 10);
+    if (!Number.isInteger(n) || n < 1 || n > MAX) { c2.focus(); return; }
+
+    // posição aleatória entre 0 e n-1, diferente da anterior
+    let pos;
+    do { pos = Math.floor(Math.random() * n); } while (n > 1 && pos === posAnterior);
+    posAnterior = pos;
+
+    c1.removeAttribute('maxlength');
+    c1.value = ' '.repeat(pos) + letra;
+  });
+
+  document.getElementById('reset').addEventListener('click', () => {
+    letra = ''; posAnterior = -1;
+    c1.setAttribute('maxlength', '1');
+    c1.value = ''; c2.value = '';
+    c1.focus();
+  });
+</script>
+</body>
+</html>

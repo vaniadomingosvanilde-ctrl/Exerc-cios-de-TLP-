@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>To-do List</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #63a4f5; font-family: sans-serif;
+         display: flex; flex-direction: column; align-items: center; padding: 2rem 1rem; }
+  h1 { font-size: 1.2rem; margin: 0 0 1rem; }
+  .card { background: #fff; border-radius: 10px; padding: 1.2rem; width: 100%; max-width: 420px; }
+  .add { display: flex; gap: .4rem; margin-bottom: 1rem; }
+  input[type="text"] { flex: 1; min-width: 0; padding: .5rem; border: 1px solid #3a9;
+                       border-radius: 4px; font-size: 1rem; }
+  .btn { background: #3b82f6; color: #fff; border: 0; border-radius: 3px; padding: .45rem .7rem;
+         font-size: .8rem; font-weight: bold; cursor: pointer; }
+  .btn.del { background: #dc2626; }
+  .btn.ok { background: #16a34a; }
+  .btn.cancel { background: #6b7280; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; align-items: center; gap: .4rem; padding: .5rem 0; border-bottom: 1px solid #eee; }
+  li span { flex: 1; word-break: break-word; }
+  li.feita span { text-decoration: line-through; color: #888; }
+  .vazio { color: #888; text-align: center; font-size: .9rem; }
+</style>
+</head>
+<body>
+
+<h1>To-do List</h1>
+
+<div class="card">
+  <div class="add">
+    <input type="text" id="nova" placeholder="Nova tarefa" autocomplete="off">
+    <button class="btn" id="adicionar" type="button">Adicionar</button>
+  </div>
+  <ul id="lista"></ul>
+</div>
+
+<script>
+  let tarefas = [];      // { id, texto, feita }
+  let editando = null;   // id da tarefa em edição
+  let seq = 0;
+
+  const lista = document.getElementById('lista');
+  const nova = document.getElementById('nova');
+
+  function render() {
+    lista.innerHTML = '';
+    if (!tarefas.length) {
+      lista.innerHTML = '<li class="vazio">Sem tarefas.</li>';
+      return;
+    }
+    tarefas.forEach(t => {
+      const li = document.createElement('li');
+      if (t.feita) li.className = 'feita';
+
+      if (t.id === editando) {
+        const inp = document.createElement('input');
+        inp.type = 'text'; inp.value = t.texto;
+        const guardar = () => {
+          const v = inp.value.trim();
+          if (v) t.texto = v;
+          editando = null; render();
+        };
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') guardar();
+          if (e.key === 'Escape') { editando = null; render(); }
+        });
+        li.append(inp,
+          botao('Guardar', 'ok', guardar),
+          botao('Cancelar', 'cancel', () => { editando = null; render(); }));
+        lista.appendChild(li);
+        inp.focus();
+        return;
+      }
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.checked = t.feita;
+      cb.addEventListener('change', () => { t.feita = cb.checked; render(); });
+
+      const sp = document.createElement('span');
+      sp.textContent = t.texto;  // textContent evita injeção de HTML
+
+      li.append(cb, sp,
+        botao('Editar', '', () => { editando = t.id; render(); }),
+        botao('Apagar', 'del', () => { tarefas = tarefas.filter(x => x.id !== t.id); render(); }));
+      lista.appendChild(li);
+    });
+  }
+
+  function botao(texto, classe, fn) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn ' + classe; b.textContent = texto;
+    b.addEventListener('click', fn);
+    return b;
+  }
+
+  function adicionar() {
+    const v = nova.value.trim();
+    if (!v) { nova.focus(); return; }
+    tarefas.push({ id: ++seq, texto: v, feita: false });
+    nova.value = ''; nova.focus();
+    render();
+  }
+
+  document.getElementById('adicionar').addEventListener('click', adicionar);
+  nova.addEventListener('keydown', e => { if (e.key === 'Enter') adicionar(); });
+  render();
+</script>
+</body>
+</html>
